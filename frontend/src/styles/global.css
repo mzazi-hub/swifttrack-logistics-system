@@ -2850,3 +2850,175 @@ button {
   margin: -8px 0 18px;
   line-height: 1.5;
 }
+
+/* OWNER DASHBOARD - ADMINISTRATOR MANAGEMENT */
+
+.admin-create-card {
+  background: #faf9ff;
+  border: 1px solid #e9e3fa;
+  border-radius: 14px;
+  padding: 24px;
+  margin: 24px 0 30px;
+}
+
+.admin-create-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 24px;
+}
+
+.admin-create-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #eee8ff;
+  color: #7651d5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-create-heading h3 {
+  margin: 0 0 5px;
+  color: #25213e;
+  font-size: 16px;
+}
+
+.admin-create-heading p {
+  margin: 0;
+  color: #89849d;
+  font-size: 12px;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px;
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-field label {
+  color: #45415d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #dedbea;
+  border-radius: 9px;
+  background: white;
+  color: #25213e;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.admin-field input::placeholder {
+  color: #aaa6b7;
+}
+
+.admin-field input:focus {
+  border-color: #7651d5;
+  box-shadow: 0 0 0 3px rgba(118, 81, 213, 0.12);
+}
+
+.admin-form-hint {
+  color: #89849d;
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 17px 0;
+}
+
+.admin-create-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 9px;
+  background: #7651d5;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-create-button:hover:not(:disabled) {
+  background: #6040bc;
+  transform: translateY(-1px);
+}
+
+.admin-create-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-existing-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 28px 0 15px;
+}
+
+.admin-existing-heading h3 {
+  color: #25213e;
+  font-size: 15px;
+  margin: 0;
+}
+
+.admin-existing-heading span {
+  color: #89849d;
+  font-size: 11px;
+}
+
+.admin-admin-action {
+  padding: 8px 12px;
+  border: 1px solid #e5e0f2;
+  border-radius: 7px;
+  background: white;
+  color: #7651d5;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-admin-action:hover {
+  background: #f3efff;
+}
+
+.admin-admins .admin-table {
+  min-width: 650px;
+}
+
+@media (max-width: 600px) {
+  .admin-create-card {
+    padding: 17px;
+  }
+
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .admin-create-button {
+    width: 100%;
+  }
+
+  .admin-existing-heading {
+    align-items: flex-start;
+  }
+}

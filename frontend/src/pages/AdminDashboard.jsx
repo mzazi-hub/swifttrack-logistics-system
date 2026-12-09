@@ -470,148 +470,159 @@ function AdminDashboard() {
                 )}
               </section>
                
-               {isOwner &&(
-              <section
-                className="admin-section"
-                id="administrators"
-              >
-                <div className="admin-section-heading">
-                  <div>
-                    <h2>Manage Administrators</h2>
-                    <p>Create and manage administrator accounts.</p>
-                  </div>
-
-                  <span className="admin-count">
-                    {admins.length} Administrators
-                  </span>
-                </div>
-
-                <div style={{
-                  padding: "20px",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "10px",
-                  marginBottom: "24px"
-                }}>
-                  <h3 style={{ marginTop: 0 }}>
-                    <UserPlus size={18} style={{ verticalAlign: "middle", marginRight: "8px" }} />
-                    Create Administrator
-                  </h3>
-
-                  <form onSubmit={handleCreateAdmin}>
-                    <div style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                      gap: "14px"
-                    }}>
-                      <input
-                        type="text"
-                        name="full_name"
-                        placeholder="Full name"
-                        value={adminForm.full_name}
-                        onChange={handleAdminInput}
-                        required
-                      />
-
-                      <input
-                        type="email"
-                        name="email"
-                        placeholder="Email address"
-                        value={adminForm.email}
-                        onChange={handleAdminInput}
-                        required
-                      />
-
-                      <input
-                        type="tel"
-                        name="phone"
-                        placeholder="Phone e.g. +254712345678"
-                        value={adminForm.phone}
-                        onChange={handleAdminInput}
-                        required
-                      />
-
-                      <input
-                        type="password"
-                        name="password"
-                        placeholder="Strong password"
-                        value={adminForm.password}
-                        onChange={handleAdminInput}
-                        minLength={8}
-                        required
-                      />
+               {isOwner && (
+                <section
+                  className="admin-section admin-admins"
+                  id="administrators"
+                >
+                  <div className="admin-section-heading">
+                    <div>
+                      <h2>Manage Administrators</h2>
+                      <p>Create and manage administrator accounts.</p>
                     </div>
 
-                    <p style={{ fontSize: "13px", color: "#6b7280" }}>
-                      Use a password with uppercase and lowercase letters,
-                      a number and a special character. Enter the phone
-                      number in international format.
-                    </p>
-
-                    <button
-                      type="submit"
-                      disabled={creatingAdmin}
-                      style={{ marginTop: "10px" }}
-                    >
-                      {creatingAdmin
-                        ? "Creating..."
-                        : "Create Administrator"}
-                    </button>
-                  </form>
-                </div>
-
-                <h3>Existing Administrators</h3>
-
-                {admins.length === 0 ? (
-                  <p className="admin-empty">
-                    No administrator accounts found.
-                  </p>
-                ) : (
-                  <div className="admin-table-wrapper">
-                    <table className="admin-table">
-                      <thead>
-                        <tr>
-                          <th>Name</th>
-                          <th>Email</th>
-                          <th>Phone</th>
-                          <th>Status</th>
-                          <th>Action</th>
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        {admins.map((admin) => (
-                          <tr key={admin.id}>
-                            <td>{admin.full_name}</td>
-                            <td>{admin.email}</td>
-                            <td>{admin.phone}</td>
-                            <td>
-                              <span className={`admin-status ${admin.account_status}`}>
-                                {admin.account_status}
-                              </span>
-                            </td>
-                            <td>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleAccountStatus(
-                                    admin.id,
-                                    admin.account_status
-                                  )
-                                }
-                              >
-                                {admin.account_status === "deactivated"
-                                  ? "Activate"
-                                  : "Deactivate"}
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    <span className="admin-count">
+                      {admins.length} Administrators
+                    </span>
                   </div>
-                )}
-              </section>
-               )}
+
+                  <div className="admin-create-card">
+                    <div className="admin-create-heading">
+                      <div className="admin-create-icon">
+                        <UserPlus size={21} />
+                      </div>
+                      <div>
+                        <h3>Create Administrator</h3>
+                        <p>Add a new member to your management team.</p>
+                      </div>
+                    </div>
+
+                    <form onSubmit={handleCreateAdmin}>
+                      <div className="admin-form-grid">
+                        <div className="admin-field">
+                          <label>Full Name</label>
+                          <input
+                            type="text"
+                            name="full_name"
+                            placeholder="Enter full name"
+                            value={adminForm.full_name}
+                            onChange={handleAdminInput}
+                            required
+                          />
+                        </div>
+
+                        <div className="admin-field">
+                          <label>Email Address</label>
+                          <input
+                            type="email"
+                            name="email"
+                            placeholder="admin@example.com"
+                            value={adminForm.email}
+                            onChange={handleAdminInput}
+                            required
+                          />
+                        </div>
+
+                        <div className="admin-field">
+                          <label>Phone Number</label>
+                          <input
+                            type="tel"
+                            name="phone"
+                            placeholder="+254712345678"
+                            value={adminForm.phone}
+                            onChange={handleAdminInput}
+                            required
+                          />
+                        </div>
+
+                        <div className="admin-field">
+                          <label>Password</label>
+                          <input
+                            type="password"
+                            name="password"
+                            placeholder="Create a strong password"
+                            value={adminForm.password}
+                            onChange={handleAdminInput}
+                            minLength={8}
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      <p className="admin-form-hint">
+                        Use uppercase and lowercase letters, a number and
+                        a special character. Enter the phone number in
+                        international format.
+                      </p>
+
+                      <button
+                        type="submit"
+                        className="admin-create-button"
+                        disabled={creatingAdmin}
+                      >
+                        <UserPlus size={17} />
+                        {creatingAdmin ? "Creating..." : "Create Administrator"}
+                      </button>
+                    </form>
+                  </div>
+
+                  <div className="admin-existing-heading">
+                    <h3>Existing Administrators</h3>
+                    <span>{admins.length} accounts</span>
+                  </div>
+
+                  {admins.length === 0 ? (
+                    <p className="admin-empty">
+                      No administrator accounts found.
+                    </p>
+                  ) : (
+                    <div className="admin-table-wrapper">
+                      <table className="admin-table">
+                        <thead>
+                          <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+                          {admins.map((admin) => (
+                            <tr key={admin.id}>
+                              <td>{admin.full_name}</td>
+                              <td>{admin.email}</td>
+                              <td>{admin.phone}</td>
+                              <td>
+                                <span className={`admin-status ${admin.account_status}`}>
+                                  {admin.account_status}
+                                </span>
+                              </td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="admin-admin-action"
+                                  onClick={() =>
+                                    handleAccountStatus(
+                                      admin.id,
+                                      admin.account_status
+                                    )
+                                  }
+                                >
+                                  {admin.account_status === "deactivated"
+                                    ? "Activate"
+                                    : "Deactivate"}
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              )}
 
               <section
                 className="admin-section"
