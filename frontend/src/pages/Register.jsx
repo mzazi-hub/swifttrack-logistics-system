@@ -121,13 +121,22 @@ function Register() {
       setSuccess(response.data.message);
 
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Registration failed. Try again."
-      );
-    } finally {
-      setLoading(false);
-    }
+        if (
+          err.response?.status === 409 &&
+          err.response?.data?.message?.includes("already pending")
+        ) {
+          setVerificationStep(true);
+          setSuccess(
+            "A verification is already pending. Please request a new OTP."
+          );
+        } else {
+          setError(
+            err.response?.data?.message ||
+            "Registration failed. Try again."
+          );
+        }
+      }
+    
   };
 
   const handleVerifyOtp = async (e) => {
