@@ -91,53 +91,55 @@ function Register() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    setSuccess("");
+  e.preventDefault();
+  setError("");
+  setSuccess("");
 
-    if (!isValidPhoneNumber(phone || "")) {
-      setError("Please enter a valid phone number for your selected country.");
-      return;
-    }
+  if (!isValidPhoneNumber(phone || "")) {
+    setError("Please enter a valid phone number for your selected country.");
+    return;
+  }
 
-    const parsedPhone = parsePhoneNumber(phone);
+  const parsedPhone = parsePhoneNumber(phone);
 
-    if (!parsedPhone) {
-      setError("Please enter a valid phone number.");
-      return;
-    }
+  if (!parsedPhone) {
+    setError("Please enter a valid phone number.");
+    return;
+  }
 
-    setLoading(true);
+  setLoading(true);
 
-    try {
-      const response = await api.post("/auth/register", {
-        ...formData,
-        phone: parsedPhone.nationalNumber,
-        country_code: `+${parsedPhone.countryCallingCode}`,
-        account_type: accountType,
-      });
+  try {
+    const response = await api.post("/auth/register", {
+      ...formData,
+      phone: parsedPhone.nationalNumber,
+      country_code: `+${parsedPhone.countryCallingCode}`,
+      account_type: accountType,
+    });
 
+    setVerificationStep(true);
+    setSuccess(response.data.message);
+
+  } catch (err) {
+    if (
+      err.response?.status === 409 &&
+      err.response?.data?.message?.includes("already pending")
+    ) {
       setVerificationStep(true);
-      setSuccess(response.data.message);
+      setSuccess(
+        "A verification is already pending. Please request a new OTP."
+      );
+    } else {
+      setError(
+        err.response?.data?.message ||
+        "Registration failed. Try again."
+      );
+    }
 
-    } catch (err) {
-        if (
-          err.response?.status === 409 &&
-          err.response?.data?.message?.includes("already pending")
-        ) {
-          setVerificationStep(true);
-          setSuccess(
-            "A verification is already pending. Please request a new OTP."
-          );
-        } else {
-          setError(
-            err.response?.data?.message ||
-            "Registration failed. Try again."
-          );
-        }
-      }
-    
-  };
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
