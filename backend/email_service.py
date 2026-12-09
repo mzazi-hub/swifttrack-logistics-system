@@ -29,7 +29,9 @@ def send_email(subject, recipients, body):
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "SwiftTrack-Logistics/1.0"
         },
         method="POST"
     )
