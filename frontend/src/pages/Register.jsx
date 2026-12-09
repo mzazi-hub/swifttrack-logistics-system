@@ -176,27 +176,33 @@ function Register() {
   };
 
   const handleResendOtp = async () => {
-    setError("");
-    setSuccess("");
-    setLoading(true);
+  setError("");
+  setSuccess("");
+  setLoading(true);
 
-    try {
-      const response = await api.post("/auth/resend-otp", {
-        email: formData.email,
-      });
+  try {
+    const response = await api.post("/auth/resend-otp", {
+      email: formData.email,
+    });
 
-      setOtp("");
-      setSuccess(response.data.message);
+    setOtp("");
+    setSuccess(response.data.message);
 
-    } catch (err) {
-      setError(
+  } catch (err) {
+    console.error("RESEND OTP ERROR:", err.response?.status, err.response?.data || err.message);
+
+    setError(
+      `Resend failed (${err.response?.status || "Network error"}): ${
         err.response?.data?.message ||
-        "Unable to resend OTP. Try again."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+        err.response?.data?.error ||
+        err.message
+      }`
+    );
+
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="auth-page">
