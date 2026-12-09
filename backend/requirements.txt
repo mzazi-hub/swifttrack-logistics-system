@@ -3,6 +3,10 @@ Flask-SQLAlchemy
 Flask-Migrate
 Flask-JWT-Extended
 Flask-Cors
+Flask-Mail
+Flask-Limiter
+phonenumbers
+google-auth
 psycopg2-binary
 python-dotenv
-Flask-Limiter
+gunicorn
