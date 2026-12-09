@@ -1,6 +1,5 @@
 import re
 import secrets
-import os
 import phonenumbers
 
 from datetime import datetime, timezone, timedelta
@@ -11,8 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from extensions import db, limiter
 from models import User, PendingRegistration, PasswordReset
 from email_service import send_email
-from google.oauth2 import id_token
-from google.auth.transport import requests as google_requests
+
 
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
@@ -353,168 +351,6 @@ def resend_otp():
     return jsonify({
         "message": "A new verification code has been sent to your email."
     }), 200
-
-@auth_bp.route("/google/register", methods=["POST"])
-@limiter.limit("5 per hour")
-def google_register():
-    data = request.get_json(silent=True)
-
-    if not isinstance(data, dict):
-        return jsonify({"message": "Invalid request data"}), 400
-
-    credential = data.get("credential")
-    phone = data.get("phone")
-    country_code = data.get("country_code")
-    account_type = data.get("account_type", "customer")
-
-    if not all(isinstance(value, str) for value in [
-        credential, phone, country_code, account_type
-    ]):
-        return jsonify({"message": "All fields are required"}), 400
-
-    account_type = account_type.strip().lower()
-
-    if account_type not in ["customer", "rider"]:
-        return jsonify({"message": "Invalid account type"}), 400
-
-    formatted_phone = validate_phone(phone, country_code)
-
-    if not formatted_phone:
-        return jsonify({"message": "Enter a valid phone number"}), 400
-
-    try:
-        google_user = id_token.verify_oauth2_token(
-            credential,
-            google_requests.Request(),
-            os.getenv("GOOGLE_CLIENT_ID")
-        )
-
-        if not google_user.get("email_verified"):
-            return jsonify({"message": "Google email is not verified"}), 401
-
-        email = google_user.get("email", "").strip().lower()
-        full_name = google_user.get("name", "").strip()
-
-        if not email or not full_name or len(full_name) > 100:
-            return jsonify({"message": "Invalid Google account details"}), 400
-
-        existing_user = User.query.filter(
-            (User.email == email) | (User.phone == formatted_phone)
-        ).first()
-
-        if existing_user:
-            return jsonify({
-                "message": "Email or phone number already registered. Please sign in."
-            }), 409
-
-        existing_pending = PendingRegistration.query.filter(
-            (PendingRegistration.email == email) |
-            (PendingRegistration.phone == formatted_phone)
-        ).first()
-
-        if existing_pending:
-            return jsonify({
-                "message": "A registration with this email or phone is already pending."
-            }), 409
-
-        new_user = User(
-            full_name=full_name,
-            email=email,
-            phone=formatted_phone,
-            password_hash=generate_password_hash(secrets.token_urlsafe(32)),
-            role=account_type,
-            account_status=(
-                "active" if account_type == "customer" else "pending"
-            )
-        )
-
-        db.session.add(new_user)
-        db.session.commit()
-
-        return jsonify({
-            "message": (
-                "Google registration successful. You can now sign in."
-                if account_type == "customer"
-                else "Google registration successful. Your rider application is awaiting administrator approval."
-            ),
-            "user": {
-                "id": new_user.id,
-                "full_name": new_user.full_name,
-                "email": new_user.email,
-                "role": new_user.role,
-                "account_status": new_user.account_status
-            }
-        }), 201
-
-    except ValueError:
-        return jsonify({"message": "Invalid Google credential"}), 401
-
-    except SQLAlchemyError:
-        db.session.rollback()
-        return jsonify({"message": "Unable to create your account"}), 500
-
-    except Exception:
-        db.session.rollback()
-        return jsonify({"message": "Google registration failed"}), 500
-
-@auth_bp.route("/google", methods=["POST"])
-@limiter.limit("5 per minute")
-def google_login():
-    data = request.get_json(silent=True)
-
-    if not isinstance(data, dict):
-        return jsonify({"message": "Invalid request data"}), 400
-
-    credential = data.get("credential")
-
-    if not isinstance(credential, str) or not credential:
-        return jsonify({"message": "Google credential is required"}), 400
-
-    try:
-        google_user = id_token.verify_oauth2_token(
-            credential,
-            google_requests.Request(),
-            os.getenv("GOOGLE_CLIENT_ID")
-        )
-
-        if not google_user.get("email_verified"):
-            return jsonify({"message": "Google email is not verified"}), 401
-
-        email = google_user.get("email", "").lower()
-
-        user = User.query.filter_by(email=email).first()
-
-        if not user:
-            return jsonify({
-                "message": "No account found. Please register first."
-            }), 404
-
-        if user.account_status != "active":
-            return jsonify({
-                "message": "Your account is not active. Please contact support."
-            }), 403
-
-        access_token = create_access_token(
-            identity=str(user.id),
-            additional_claims={"role": user.role}
-        )
-
-        return jsonify({
-            "message": "Google login successful",
-            "access_token": access_token,
-            "user": {
-                "id": user.id,
-                "full_name": user.full_name,
-                "email": user.email,
-                "role": user.role
-            }
-        }), 200
-
-    except ValueError:
-        return jsonify({"message": "Invalid Google credential"}), 401
-
-    except Exception:
-        return jsonify({"message": "Google login failed"}), 500
 
 @auth_bp.route("/forgot-password", methods=["POST"])
 @limiter.limit("3 per hour")

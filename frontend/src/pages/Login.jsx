@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Mail, Lock, LogIn } from "lucide-react";
-import { GoogleLogin } from "@react-oauth/google";
 
 import api from "../services/api";
 
@@ -48,30 +47,6 @@ function Login() {
     } catch (err) {
       setError(
         err.response?.data?.message || "Login failed. Try again."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleSuccess = async (credentialResponse) => {
-    setError("");
-    setLoading(true);
-
-    try {
-      const response = await api.post("/auth/google", {
-        credential: credentialResponse.credential,
-      });
-
-      handleSuccessfulLogin(
-        response.data.user,
-        response.data.access_token
-      );
-
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Google login failed. Try again."
       );
     } finally {
       setLoading(false);
@@ -146,19 +121,6 @@ function Login() {
 
         <div className="auth-divider">
           <span>OR</span>
-        </div>
-
-        <div className="google-login">
-          <GoogleLogin
-            onSuccess={handleGoogleSuccess}
-            onError={() => setError("Google sign-in was unsuccessful.")}
-            useOneTap={false}
-            theme="outline"
-            size="large"
-            text="continue_with"
-            shape="rectangular"
-            width="100%"
-          />
         </div>
 
         <p className="auth-switch">

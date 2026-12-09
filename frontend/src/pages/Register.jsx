@@ -20,7 +20,6 @@ import {
 } from "libphonenumber-js";
 
 import api from "../services/api";
-import { GoogleLogin } from "@react-oauth/google";
 
 function Register() {
   const navigate = useNavigate();
@@ -42,47 +41,6 @@ function Register() {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleGoogleRegister = async (credentialResponse) => {
-    setError("");
-    setSuccess("");
-
-    if (!isValidPhoneNumber(phone || "")) {
-        setError("Please enter a valid phone number before continuing with Google.");
-        return;
-    }
-
-    const parsedPhone = parsePhoneNumber(phone);
-
-    if (!parsedPhone) {
-        setError("Please enter a valid phone number.");
-        return;
-    }
-
-    setLoading(true);
-
-    try {
-        const response = await api.post("/auth/google/register", {
-        credential: credentialResponse.credential,
-        phone: parsedPhone.nationalNumber,
-        country_code: `+${parsedPhone.countryCallingCode}`,
-        account_type: accountType,
-        });
-
-        navigate("/login", {
-        state: {
-            message: response.data.message,
-        },
-        });
-
-    } catch (err) {
-        setError(
-        err.response?.data?.message ||
-        "Google registration failed. Try again."
-        );
-    } finally {
-        setLoading(false);
-    }
-    };
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -351,20 +309,6 @@ function Register() {
             <span>OR</span>
             </div>
 
-            <div className="google-login">
-            <GoogleLogin
-                onSuccess={handleGoogleRegister}
-                onError={() =>
-                setError("Google sign-up was unsuccessful. Please try again.")
-                }
-                useOneTap={false}
-                theme="outline"
-                size="large"
-                text="signup_with"
-                shape="rectangular"
-                width="100%"
-            />
-            </div>
           </>
         ) : (
           <>
