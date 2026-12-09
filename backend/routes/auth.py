@@ -20,7 +20,7 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
 def utc_now():
     # Naive UTC datetime for consistent SQLite comparisons.
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(timezone.utc)
 
 
 def validate_phone(phone, country_code):
