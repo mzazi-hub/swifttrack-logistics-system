@@ -1,5 +1,5 @@
 import os
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from dotenv import load_dotenv
 
 from config import Config
@@ -17,6 +17,25 @@ def create_app():
 
     app = Flask(__name__)
     app.config.from_object(Config)
+    app.config["DEMO_MODE"] = (
+        os.getenv("DEMO_MODE" , "false").lower() == "true"
+    )
+
+    @app.before_request
+    def enforce_demo_read_only():
+        if not app.config["DEMO_MODE"]:
+            return None
+
+        if request.method in ("GET", "HEAD", "OPTIONS"):
+            return None
+
+        if request.method == "POST" and request.path == "/api/auth/login":
+            return None
+
+        return jsonify({
+            "message": "This public demo is read-only."
+        }), 403
+    
 
     # Initialize extensions
     db.init_app(app)
