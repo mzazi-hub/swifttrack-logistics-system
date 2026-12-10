@@ -1,7 +1,8 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://swifttrack-backend-k2o9.onrender.com/api",
+  baseURL: import.meta.env.VITE_API_BASE_URL ||
+   "https://swifttrack-backend-k2o9.onrender.com/api",
   headers: {
     "Content-Type": "application/json",
   },
